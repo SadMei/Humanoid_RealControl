@@ -20,9 +20,10 @@ add_message_files(
         HRpubpos.msg
 
         motorstate.msg
-        legstate.msg
+        legmotorstate.msg
 
-        humanoidstate.msg
+        HRsensorstate.msg
+        HRmotorstate.msg
 )
 
 generate_messages(

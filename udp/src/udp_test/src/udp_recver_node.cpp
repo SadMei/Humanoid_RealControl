@@ -37,7 +37,6 @@ public:
         uint8_t buffer[1024]; // 用于存储接收数据的缓冲区。
         ROS_INFO("Listening from %s: %d ...", ip.c_str(), port);
 
-
         while (ros::ok())
         {
             // 使用select()来等待数据，避免recvfrom()无限期阻塞导致无法响应Ctrl+C。
