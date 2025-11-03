@@ -72,7 +72,7 @@ private:
 
     // ROS话题消息的回调函数
     // 修改回调函数签名
-    void messageCallback(const HR_msg::HRpubpos::ConstPtr& msg)
+    void messageCallback(const HRReal::HRpubpos::ConstPtr& msg)
     {
         // 检查socket是否有效
         if (socket_fd_ < 0)
@@ -83,19 +83,19 @@ private:
 
 		// 直接发送，无需 memcpy
 		// 1. 获取消息数据的地址： (const void*)&(*msg)
-		// 2. 获取消息数据的大小： sizeof(HR_msg::HRpubpos)
-		ssize_t sent_bytes = sendto(socket_fd_, (const void*)&(*msg), sizeof(HR_msg::HRpubpos), 0,
+		// 2. 获取消息数据的大小： sizeof(HRReal::HRpubpos)
+		ssize_t sent_bytes = sendto(socket_fd_, (const void*)&(*msg), sizeof(HRReal::HRpubpos), 0,
 			(struct sockaddr *)&addr_, sizeof(addr_));
 
 		if (sent_bytes < 0)
 		{
 			ROS_ERROR("sendto() sent fail: %s", strerror(errno));
 		}
-		else if (sent_bytes != sizeof(HR_msg::HRpubpos))
+		else if (sent_bytes != sizeof(HRReal::HRpubpos))
 		{
 			// 增加一个检查，确保所有字节都已发送
 			ROS_WARN("Incomplete send: expected %zu bytes, sent %zd bytes",
-				sizeof(HR_msg::HRpubpos), sent_bytes);
+				sizeof(HRReal::HRpubpos), sent_bytes);
 		}
 		else
 		{

@@ -13,7 +13,7 @@ serial_node::serial_node() : nh_(), private_nh_("~")
 	// 初始化发布者
 //	pub_left_wrench_ = nh_.advertise<geometry_msgs::Wrench>("left_wrench", 10);
 //	pub_right_wrench_ = nh_.advertise<geometry_msgs::Wrench>("right_wrench", 10);
-	pub_sensor = nh_.advertise<HR_msg::HRsensorstate>("Sensor_state", 1)
+	pub_sensor = nh_.advertise<HRReal::HRsensorstate>("Sensor_state", 1)
 
 	// 尝试初始化和打开串口
 	try
@@ -83,7 +83,7 @@ void serial_node::read_data_and_publish()
 		{
 			SensorPacket = fromVector(rx_buffer_);//校验成功
 			//装填数据
-			HR_msg::HRsensorstate Sensor;
+			HRReal::HRsensorstate Sensor;
 			Sensor.left.force.x = SensorPacket.Lfx;
 			Sensor.left.force.y = SensorPacket.Lfy;
 			Sensor.left.force.z = SensorPacket.Lfz;

@@ -12,7 +12,7 @@ public:
         nh_.param<int>("port", port, 8888);
 
         // 创建一个发布者，用于发布接收到的消息到名为 "/MotorStatus" 的话题上
-        pub_ = nh_.advertise<HR_msg::HRmotorstate>("Motor_state", 1);
+        pub_ = nh_.advertise<HRReal::HRmotorstate>("Motor_state", 1);
 
         // 初始化Socket，如果失败则关闭节点。
         if (!setupSocket())
@@ -64,11 +64,11 @@ public:
                 {
                     ROS_ERROR("recvfrom() Fail: %s", strerror(errno));
                 }
-                else if(n_bytes == sizeof(HR_msg::HRmotorstate))
+                else if(n_bytes == sizeof(HRReal::HRmotorstate))
                 {
 					//发布消息
 					// 1. 创建一个ROS消息对象
-					HR_msg::HRmotorstate Motor_state;
+					HRReal::HRmotorstate Motor_state;
 
 					// 2. 将缓冲区中的原始字节流复制到ROS消息结构体中
 					// 这是 udp_sender 中 memcpy 的逆操作

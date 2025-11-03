@@ -1,8 +1,8 @@
 <package format="2">
-  <name>udp_test</name>
+  <name>HRReal</name>
   <version>0.0.1</version>
   <description>
-      udp_test
+      HRReal
   </description>
 
   <license>BSRL</license>
@@ -15,5 +15,4 @@
   <depend>roscpp</depend>
   <depend>std_msgs</depend>
   <depend>serial</depend>
-  
 </package>

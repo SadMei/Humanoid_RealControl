@@ -15,10 +15,10 @@ int main(int argc, char **argv)
     ros::NodeHandle nh;
     
     // 创建一个发布者，用于发布接收到的消息到名为 "/position_out" 的话题上
-    pos_out = nh.advertise<HR_msg::HRpubpos>("position_out", 1);
+    pos_out = nh.advertise<HRReal::HRpubpos>("position_out", 1);
 
 	// 创建一个发布者，用于发布接收到的消息到名为 "/force_out" 的话题上
-	force_out = nh.advertise<HR_msg::HRpubforce>("force_out", 1);
+	force_out = nh.advertise<HRReal::HRpubforce>("force_out", 1);
 
     // 创建订阅者
     ros::Subscriber Sensor_state_sub = nh.subscribe("Sensor_state", 1, SensorStateCallback);
