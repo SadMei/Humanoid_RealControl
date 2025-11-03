@@ -1,0 +1,8 @@
+prefix=/home/ubuntu/Desktop/Mjw_Workspace/udp/install
+
+Name: udp_test
+Description: Description of udp_test
+Version: 0.0.1
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: roscpp std_msgs message_generation message_runtime

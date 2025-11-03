@@ -1,0 +1,19 @@
+<package format="2">
+  <name>udp_test</name>
+  <version>0.0.1</version>
+  <description>
+      udp_test
+  </description>
+
+  <license>BSRL</license>
+  <author email="2431671701@qq.com">Randoms</author>
+  <maintainer email="2431671701@qq.com">Randoms</maintainer>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>message_runtime</exec_depend>
+  <depend>message_generation</depend>
+  <depend>roscpp</depend>
+  <depend>std_msgs</depend>
+  <depend>serial</depend>
+  
+</package>
