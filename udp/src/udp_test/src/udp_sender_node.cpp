@@ -22,11 +22,12 @@ public:
         
         // 创建一个ROS订阅者，订阅名为 "input" 的话题 (完整话题名为 /input)
         // 当接收到消息时，调用 this->messageCallback 方法
-        // 队列大小设置为10
-        sub_ = nh_.subscribe("input", 10, &UdpSender::messageCallback, this);
+        // 队列大小设置为1
+		// 位控模式
+        sub_ = nh_.subscribe("position_out", 1, &UdpSender::messageCallback, this);
 
         ROS_INFO("will send to %s:%d", ip.c_str(), port);
-        ROS_INFO("please pub to '%s' std_msgs/Float64", sub_.getTopic().c_str());
+//        ROS_INFO("please pub to '%s' std_msgs/Float64", sub_.getTopic().c_str());
     }
 
     // 析构函数，在对象销毁时被调用
@@ -70,67 +71,36 @@ private:
     }
 
     // ROS话题消息的回调函数
-    // void messageCallback(const std_msgs::String::ConstPtr& msg)
-    // {
-    //     // 从接收到的消息中获取字符串数据
-    //     const std::string& data_to_send = msg->data;
-
-    //     // 检查socket是否有效
-    //     if (socket_fd_ < 0)
-    //     {
-    //         ROS_WARN("Socket Invalid");
-    //         return;
-    //     }
-        
-    //     // 调用sendto()函数将数据发送到组播地址
-    //     ssize_t sent_bytes = sendto(socket_fd_, data_to_send.c_str(), data_to_send.length(), 0,
-    //                                 (struct sockaddr *)&addr_, sizeof(addr_));
-
-    //     if (sent_bytes < 0)
-    //     {
-    //         // 如果发送失败，打印错误日志
-    //         ROS_ERROR("sendto() sent fail: %s", strerror(errno));
-    //     }
-    //     else
-    //     {
-    //         // 如果发送成功，打印信息日志
-    //         ROS_INFO("message sent successful: [%s]", data_to_send.c_str());
-    //     }
-    // }
-
-    // ROS话题消息的回调函数
     // 修改回调函数签名
-    void messageCallback(const std_msgs::Float64::ConstPtr& msg)
+    void messageCallback(const HR_msg::HRpubpos::ConstPtr& msg)
     {
-        // double angle = msg->data;
-        
         // 检查socket是否有效
         if (socket_fd_ < 0)
         {
             ROS_WARN("Socket Invalid");
             return;
         }
-        
-        // 将double转换为字符串
-        // std::string angle_str = std::to_string(angle);
-        uint8_t buffer[1024];
 
-        memcpy(buffer,&(msg->data),sizeof(msg->data));
-        // ROS_INFO("%d\r\n", sizeof(double));
-        // 调用sendto()函数将数据发送到组播地址
-        ssize_t sent_bytes = sendto(socket_fd_, buffer, sizeof(double), 0,
-                                    (struct sockaddr *)&addr_, sizeof(addr_));
+		// 直接发送，无需 memcpy
+		// 1. 获取消息数据的地址： (const void*)&(*msg)
+		// 2. 获取消息数据的大小： sizeof(HR_msg::HRpubpos)
+		ssize_t sent_bytes = sendto(socket_fd_, (const void*)&(*msg), sizeof(HR_msg::HRpubpos), 0,
+			(struct sockaddr *)&addr_, sizeof(addr_));
 
-        if (sent_bytes < 0)
-        {
-            // 如果发送失败，打印错误日志
-            ROS_ERROR("sendto() sent fail: %s", strerror(errno));
-        }
-        else
-        {
-            // 如果发送成功，打印信息日志
-            ROS_INFO("message sent successful: [%f]", msg->data);
-        }
+		if (sent_bytes < 0)
+		{
+			ROS_ERROR("sendto() sent fail: %s", strerror(errno));
+		}
+		else if (sent_bytes != sizeof(HR_msg::HRpubpos))
+		{
+			// 增加一个检查，确保所有字节都已发送
+			ROS_WARN("Incomplete send: expected %zu bytes, sent %zd bytes",
+				sizeof(HR_msg::HRpubpos), sent_bytes);
+		}
+		else
+		{
+			ROS_INFO("message sent successful");
+		}
     }
 
     // ROS相关成员变量

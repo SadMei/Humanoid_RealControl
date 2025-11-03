@@ -1,0 +1,2 @@
+legmotorstate left
+legmotorstate right

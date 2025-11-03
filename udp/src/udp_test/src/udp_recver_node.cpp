@@ -11,8 +11,8 @@ public:
         nh_.param<std::string>("ip", ip, "10.10.10.3");
         nh_.param<int>("port", port, 8888);
 
-        // 创建一个发布者，用于发布接收到的消息到名为 "/output" 的话题上
-        pub_ = nh_.advertise<std_msgs::Float64>("output", 10);
+        // 创建一个发布者，用于发布接收到的消息到名为 "/MotorStatus" 的话题上
+        pub_ = nh_.advertise<HR_msg::HRmotorstate>("Motor_state", 1);
 
         // 初始化Socket，如果失败则关闭节点。
         if (!setupSocket())
@@ -35,7 +35,8 @@ public:
     void spin()
     {
         uint8_t buffer[1024]; // 用于存储接收数据的缓冲区。
-        ROS_INFO("Listening from %s:%d...", ip.c_str(), port);
+        ROS_INFO("Listening from %s: %d ...", ip.c_str(), port);
+
 
         while (ros::ok())
         {
@@ -58,30 +59,24 @@ public:
             else if (rv > 0 && FD_ISSET(socket_fd_, &read_fds))
             {
                 // 数据已准备好，现在可以接收。
-                ssize_t n_bytes = recvfrom(socket_fd_, buffer, sizeof(buffer) - 1, 0, NULL, NULL);
+				ssize_t n_bytes = recvfrom(socket_fd_, buffer, sizeof(buffer), 0, NULL, NULL);
 
                 if (n_bytes < 0)
                 {
                     ROS_ERROR("recvfrom() Fail: %s", strerror(errno));
                 }
-                else if(n_bytes >= 8)
+                else if(n_bytes == sizeof(HR_msg::HRmotorstate))
                 {
-                    // 添加字符串结束符，确保数据是有效的C风格字符串。
-                    // buffer[n_bytes] = '\0';
-                
-                    double received_value;
-                    memcpy(&received_value,buffer,8);
-                    // ROS_INFO("%f\r\n",received_value);
-                    // 创建ROS消息并发布。
-                    std_msgs::Float64 msg;
-                    msg.data = ros::Time::now().toSec() - received_value;
-                    if(msg.data <= 0.002)
-                    {
-                        pub_.publish(msg);
-                    }
-            
-                    // 使用DEBUG级别日志，避免在正常运行时刷屏。
-                    ROS_DEBUG("Recieved and published: %f", msg.data);
+					//发布消息
+					// 1. 创建一个ROS消息对象
+					HR_msg::HRmotorstate Motor_state;
+
+					// 2. 将缓冲区中的原始字节流复制到ROS消息结构体中
+					// 这是 udp_sender 中 memcpy 的逆操作
+					memcpy(&Motor_state, buffer, expected_msg_size);
+
+					// 3. 发布ROS消息
+					pub_.publish(Motor_state);
                 }
             }
             // 如果 rv == 0，表示超时，循环将继续，并检查 ros::ok()。
@@ -155,6 +150,7 @@ int main(int argc, char **argv)
 
     // 创建并运行接收器对象。
     UdpReceiver receiver;
+
     receiver.spin();
 
     return 0;

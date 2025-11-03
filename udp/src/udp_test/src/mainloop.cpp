@@ -5,21 +5,8 @@
 #include <std_msgs/Float64.h>
 
 // 声明全局发布者
-ros::Publisher force_pub;
-
-void WrenchCallback(const geometry_msgs::Wrench::ConstPtr& msg)
-{
-    // ROS_INFO("%f\r\n",msg->force.z);
-    if(msg->force.z < -1100)
-    {
-        double timer = ros::Time::now().toSec();
-
-        ROS_INFO("%f,%f\r\n",msg->force.z,timer);
-        std_msgs::Float64 pub_msg;
-        pub_msg.data = timer;
-        force_pub.publish(pub_msg);
-    }
-}
+ros::Publisher force_out;
+ros::Publisher pos_out;
 
 int main(int argc, char **argv)
 {
@@ -27,11 +14,17 @@ int main(int argc, char **argv)
     ros::init(argc, argv, "mainloop");
     ros::NodeHandle nh;
     
-    // 创建一个发布者，用于发布接收到的消息到名为 "/input" 的话题上
-    force_pub = nh.advertise<std_msgs::Float64>("input", 10);
-    
-    // 创建订阅者，订阅geometry_msgs::Wrench类型的消息
-    ros::Subscriber sub_ = nh.subscribe("right_wrench", 10, WrenchCallback); // make left right only one callback
+    // 创建一个发布者，用于发布接收到的消息到名为 "/position_out" 的话题上
+    pos_out = nh.advertise<HR_msg::HRpubpos>("position_out", 1);
+
+	// 创建一个发布者，用于发布接收到的消息到名为 "/force_out" 的话题上
+	force_out = nh.advertise<HR_msg::HRpubforce>("force_out", 1);
+
+    // 创建订阅者
+    ros::Subscriber Sensor_state_sub = nh.subscribe("Sensor_state", 1, SensorStateCallback);
+
+	// 创建订阅者
+	ros::Subscriber Motor_state_sub = nh.subscribe("Motor_state", 1, MotorStateCallback);
 
     ros::spin();
     return 0;

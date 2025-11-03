@@ -11,9 +11,9 @@ serial_node::serial_node() : nh_(), private_nh_("~")
 	private_nh_.param("baud", baud_rate_, 115200);
 
 	// 初始化发布者
-	pub_left_wrench_ = nh_.advertise<geometry_msgs::Wrench>("left_wrench", 10);
-	pub_right_wrench_ = nh_.advertise<geometry_msgs::Wrench>("right_wrench", 10);
-//	pub_debug_string_ = nh_.advertise<std_msgs::String>("serial_debug", 10);
+//	pub_left_wrench_ = nh_.advertise<geometry_msgs::Wrench>("left_wrench", 10);
+//	pub_right_wrench_ = nh_.advertise<geometry_msgs::Wrench>("right_wrench", 10);
+	pub_sensor = nh_.advertise<HR_msg::HRsensorstate>("Sensor_state", 1)
 
 	// 尝试初始化和打开串口
 	try
@@ -27,13 +27,13 @@ serial_node::serial_node() : nh_(), private_nh_("~")
 	}
 	catch (serial::IOException& e)
 	{
-		ROS_ERROR_STREAM("open serialport fail:" << port_name_ << ":" << e.what());
+		ROS_ERROR_STREAM("Open serialport fail:" << port_name_ << ":" << e.what());
 		ros::shutdown(); // 打开失败，关闭节点
 	}
 
 	if (serial_port_.isOpen())
 	{
-		ROS_INFO_STREAM("serialport opened:" << port_name_ << ",baudrate:" << baud_rate_);
+		ROS_INFO_STREAM("Serialport opened:" << port_name_ << ",baudrate:" << baud_rate_);
 	}
 }
 
@@ -45,7 +45,7 @@ serial_node::~serial_node()
 	if (serial_port_.isOpen())
 	{
 		serial_port_.close();
-		ROS_INFO("serial shut down");
+		ROS_INFO("Serialport shut down");
 	}
 }
 
@@ -82,22 +82,25 @@ void serial_node::read_data_and_publish()
 		if (Verify_CRC16_Check_Sum(rx_buffer_, sizeof(ReceivePacket)))
 		{
 			SensorPacket = fromVector(rx_buffer_);//校验成功
+			//装填数据
+			HR_msg::HRsensorstate Sensor;
+			Sensor.left.force.x = SensorPacket.Lfx;
+			Sensor.left.force.y = SensorPacket.Lfy;
+			Sensor.left.force.z = SensorPacket.Lfz;
+			Sensor.left.torque.x = SensorPacket.LMx;
+			Sensor.left.torque.y = SensorPacket.LMy;
+			Sensor.left.torque.z = SensorPacket.LMz;
+
+			Sensor.right.force.x = SensorPacket.Rfx;
+			Sensor.right.force.y = SensorPacket.Rfy;
+			Sensor.right.force.z = SensorPacket.Rfz;
+			Sensor.right.torque.x = SensorPacket.RMx;
+			Sensor.right.torque.y = SensorPacket.RMy;
+			Sensor.right.torque.z = SensorPacket.RMz;
+
+			pub_sensor.publish(Sensor);
 		}
 	}
-	// ROS_INFO("%f\r\n",SensorPacket.Rfz);
-
-	//publishWrenchRight
-	geometry_msgs::Wrench WrenchRight,WrenchLeft;
-
-	WrenchLeft.force.x = SensorPacket.Lfx;
-	WrenchLeft.force.y = SensorPacket.Lfy;
-	WrenchLeft.force.z = SensorPacket.Lfz;
-	WrenchRight.force.x = SensorPacket.Rfx;
-	WrenchRight.force.y = SensorPacket.Rfy;
-	WrenchRight.force.z = SensorPacket.Rfz;
-
-	pub_left_wrench_.publish(WrenchLeft);
-	pub_right_wrench_.publish(WrenchRight);
 }
 
 /**
